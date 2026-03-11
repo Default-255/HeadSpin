@@ -5,6 +5,7 @@ import Animated, {
   useSharedValue, 
   useAnimatedStyle, 
   withTiming, 
+  withSpring,
   withRepeat,
   runOnJS, 
   Easing, 
@@ -427,13 +428,13 @@ export default function HomeScreen() {
     colorProgress.value = withRepeat(withTiming(3, { duration: 15000, easing: Easing.linear }), -1, true);
     powerPulse.value = withRepeat(withTiming(1, { duration: 1000, easing: Easing.inOut(Easing.ease) }), -1, true);
 
-    // ✨ WEB FIX: Only run gyroscope on native mobile devices
+    // ✨ SPRING PHYSICS FIX: Super smooth 50 FPS polling with responsive spring animations
     if (Platform.OS !== 'web') {
-      DeviceMotion.setUpdateInterval(16);
+      DeviceMotion.setUpdateInterval(20);
       const subscription = DeviceMotion.addListener((motionData) => {
           if (motionData.rotation) {
-              tiltX.value = withTiming(motionData.rotation.gamma, { duration: 20, easing: Easing.linear });
-              tiltY.value = withTiming(motionData.rotation.beta - 1.57, { duration: 20, easing: Easing.linear });
+              tiltX.value = withSpring(motionData.rotation.gamma, { damping: 15, stiffness: 120, mass: 0.5 });
+              tiltY.value = withSpring(motionData.rotation.beta - 1.57, { damping: 15, stiffness: 120, mass: 0.5 });
           }
       });
       return () => { subscription.remove(); };
